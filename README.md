@@ -128,3 +128,10 @@ On first startup, `db.js` seeds the following accounts (using passwords from `.e
 - `POST /api/complaints` — Create a new complaint
 - `PUT /api/complaints/:id` — Update complaint `status` and/or assigned `worker`
 - `DELETE /api/complaints/:id` — Delete a complaint by ID
+
+---
+
+## Author
+
+**Ronak Katakiya** — [@ronakkatakiya123](https://github.com/ronakkatakiya123)
+

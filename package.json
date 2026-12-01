@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "Hostel Complaint Portal with JSON CRUD backend",
   "main": "server.js",
+  "author": "Ronak Katakiya",
   "scripts": {
     "start": "node server.js"
   },
