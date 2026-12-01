@@ -1,10 +1,10 @@
-# HostelCare
+# 🏫 HostelCare
 
 A full-stack **Hostel Complaint & Maintenance Portal** built with **Node.js**, **Express.js**, **MySQL**, **MongoDB**, **Vue.js 2**, **Bootstrap 5**, **Tailwind CSS**, and custom CSS. It enables students to submit and track hostel maintenance complaints, wardens/admins to assign maintenance workers, and workers to update task statuses through resolution.
 
 ---
 
-## Features
+## ✨ Features
 
 - **Role-Based Authentication (`login.html` + MySQL)**
   - Login, new account registration, and two-step forgot-password verification & reset for **Students**, **Maintenance Workers**, and **Hostel Wardens / Admins**.
@@ -24,7 +24,7 @@ A full-stack **Hostel Complaint & Maintenance Portal** built with **Node.js**, *
 
 ---
 
-## Tech Stack
+## 🛠️ Tech Stack
 
 - **Backend**: Node.js, Express (`express`), `dotenv`
 - **Databases**:
@@ -34,7 +34,7 @@ A full-stack **Hostel Complaint & Maintenance Portal** built with **Node.js**, *
 
 ---
 
-## Project Structure
+## 📁 Project Structure
 
 ```text
 ├── server.js               # Express server & REST API endpoints
@@ -53,7 +53,7 @@ A full-stack **Hostel Complaint & Maintenance Portal** built with **Node.js**, *
 
 ---
 
-## Getting Started
+## 🚀 Getting Started
 
 ### Prerequisites
 
@@ -99,7 +99,7 @@ A full-stack **Hostel Complaint & Maintenance Portal** built with **Node.js**, *
 
 ---
 
-## Default Demo Accounts
+## 🔑 Default Demo Accounts
 
 On first startup, `db.js` seeds the following accounts (using passwords from `.env` or defaults):
 
@@ -111,7 +111,7 @@ On first startup, `db.js` seeds the following accounts (using passwords from `.e
 
 ---
 
-## API Endpoints
+## 🔌 API Endpoints
 
 ### Users & Authentication (MySQL)
 - `POST /api/register` — Register a new user (`student`, `worker`, or `admin`)
@@ -131,7 +131,7 @@ On first startup, `db.js` seeds the following accounts (using passwords from `.e
 
 ---
 
-## Author
+## 👨‍💻 Author
 
 **Ronak Katakiya** — [@ronakkatakiya123](https://github.com/ronakkatakiya123)
 
