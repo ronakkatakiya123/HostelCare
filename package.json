@@ -1,0 +1,15 @@
+{
+  "name": "hostel-complaint-portal",
+  "version": "1.0.0",
+  "description": "Hostel Complaint Portal with JSON CRUD backend",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^4.19.2",
+    "mongodb": "^7.7.0",
+    "mysql": "^2.18.1"
+  }
+}

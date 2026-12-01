@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hostel Portal - Student Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Tailwind CSS CDN (Prefixed with tw- to protect custom layout styles) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      prefix: 'tw-',
+      corePlugins: {
+        preflight: false,
+      }
+    }
+  </script>
+
+  <!-- Vue.js 2 CDN for Custom Directives & Reactivity -->
+  <script src="https://cdn.jsdelivr.net/npm/vue@2/dist/vue.js"></script>
+</head>
+
+<body>
+
+  <div id="app">
+    <nav class="navbar">
+      <div class="brand">
+        <span class="brand-logo">🏫 HostelDesk</span>
+        <span class="user-badge" id="studentBadge">Student: {{ studentRoll }}</span>
+      </div>
+      <div class="nav-links">
+        <a href="#contact-section" id="contactLink">Contact Us</a>
+        <a href="student-dashboard.html" class="active">Dashboard</a>
+        <a href="login.html">Logout</a>
+      </div>
+    </nav>
+
+    <main class="container">
+
+      <!-- DIRECTIVE 1: v-uppercase-click (Transforms text to uppercase on click, toggles back on click) -->
+      <h1 class="vw-title" v-uppercase-click title="Click to toggle UPPERCASE / Original text"
+        style="cursor: pointer; user-select: none;">
+        Student Complaints Dashboard
+      </h1>
+
+      <p class="vw-subtitle">
+        Raise new complaints and track repair status live.
+      </p>
+
+      <div class="grid-3" style="margin-top: 24px;">
+        <div class="stat-card pending">
+          <h3 id="pendingCount">{{ pendingCount }}</h3>
+          <p>Pending Review</p>
+        </div>
+        <div class="stat-card progress">
+          <h3 id="progressCount">{{ progressCount }}</h3>
+          <p>In Repair</p>
+        </div>
+        <div class="stat-card completed">
+          <h3 id="completedCount">{{ completedCount }}</h3>
+          <p>Resolved</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+
+        <div style="display: flex; flex-direction: column; gap: 24px;">
+          <section class="card">
+            <h2>Submit New Complaint</h2>
+            <form id="complaintForm" @submit.prevent="submitComplaint">
+              <div class="form-group">
+                <label for="category">Issue Category</label>
+                <select id="category" v-model="form.category" required>
+                  <option value="plumbing">Plumbing / Water Supply</option>
+                  <option value="electrical">Electrical / Fan / Light</option>
+                  <option value="carpentry">Furniture / Door Lock</option>
+                  <option value="internet">Wi-Fi / Network Issue</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="room">Room & Block Number</label>
+                <input type="text" id="room" v-model="form.room" placeholder="e.g. Room 302, Block B" required>
+              </div>
+
+              <div class="form-group">
+                <label for="description">Issue Details</label>
+                <textarea id="description" v-model="form.description" rows="4" placeholder="Describe the problem..."
+                  required></textarea>
+              </div>
+
+              <button type="submit" class="btn btn-accent">Submit Complaint</button>
+            </form>
+          </section>
+
+          <div
+            style="border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--border-color); box-shadow: var(--shadow-sm); height: 200px;">
+            <img src="image/student_dash.png" alt="Student Dashboard Banner" class="responsive-img"
+              style="width: 100%; height: 100%; object-fit: cover;">
+          </div>
+        </div>
+
+        <section class="card">
+          <h2>My Submitted Complaints</h2>
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Category</th>
+                  <th>Room</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <!-- DIRECTIVE 2: directive for dynamic list manages complaints -->
+              <tbody v-dynamic-list="studentComplaints">
+              </tbody>
+            </table>
+          </div>
+
+          <div id="delete-dropzone" class="delete-dropzone">
+            <span class="dropzone-icon">🗑️</span>
+            <span class="dropzone-text">Drag a pending complaint here to cancel/delete</span>
+          </div>
+        </section>
+      </div>
+
+      <!-- Contact Us & Current Location Section (Tailwind CSS with tw- prefix) -->
+      <section
+        class="card contact-section tw-bg-white tw-rounded-2xl tw-p-6 md:tw-p-8 tw-shadow-sm tw-border tw-border-slate-200 tw-mt-8"
+        id="contact-section">
+        <h2 class="tw-text-xl tw-font-bold tw-text-slate-900 tw-mb-4 tw-pb-3 tw-border-b tw-border-slate-100">
+          Contact Us
+        </h2>
+
+        <div class="tw-grid tw-grid-cols-1 md:tw-grid-cols-2 tw-gap-6 tw-items-stretch">
+
+          <div class="tw-flex tw-flex-col tw-gap-4 tw-justify-between">
+
+            <!-- Our Location -->
+            <div
+              class="tw-flex tw-items-center tw-gap-4 tw-p-4 tw-rounded-xl tw-bg-white tw-border tw-border-slate-200/80 hover:tw-border-slate-300 hover:tw-shadow-sm tw-transition-all tw-duration-200">
+              <div
+                class="tw-w-12 tw-h-12 tw-rounded-full tw-bg-slate-100 tw-flex tw-items-center tw-justify-center tw-shrink-0">
+                <img src="image/loc.svg" alt="Location Icon" class="tw-w-5 tw-h-5 tw-object-contain">
+              </div>
+              <div class="tw-flex-1">
+                <h3 class="tw-text-sm tw-font-bold tw-text-slate-900 tw-m-0">Our Location</h3>
+                <p class="tw-text-sm tw-font-medium tw-text-slate-700 tw-mt-0.5 tw-m-0">Hostel Desk Office</p>
+                <p class="tw-text-xs tw-text-slate-400 tw-mt-0.5 tw-m-0 tw-leading-normal">Near Gujarat University
+                  campus, 132 Feet Ring Road, Ahmedabad</p>
+              </div>
+            </div>
+
+            <div
+              class="tw-flex tw-items-center tw-gap-4 tw-p-4 tw-rounded-xl tw-bg-white tw-border tw-border-slate-200/80 hover:tw-border-slate-300 hover:tw-shadow-sm tw-transition-all tw-duration-200">
+              <div
+                class="tw-w-12 tw-h-12 tw-rounded-full tw-bg-slate-100 tw-flex tw-items-center tw-justify-center tw-text-lg tw-shrink-0">
+                <span>📞</span>
+              </div>
+              <div class="tw-flex-1">
+                <h3 class="tw-text-sm tw-font-bold tw-text-slate-900 tw-m-0">Phone Support</h3>
+                <p class="tw-text-xs tw-text-slate-600 tw-mt-1 tw-m-0"><strong
+                    class="tw-text-slate-800 tw-font-semibold">+91 99999 99999</strong> <span
+                    class="tw-text-slate-400">(Hostel Warden)</span></p>
+                <p class="tw-text-xs tw-text-slate-600 tw-mt-0.5 tw-m-0"><strong
+                    class="tw-text-slate-800 tw-font-semibold">+91 88888 88888</strong> <span
+                    class="tw-text-slate-400">(Maintenance Team)</span></p>
+              </div>
+            </div>
+
+            <div
+              class="tw-flex tw-items-center tw-gap-4 tw-p-4 tw-rounded-xl tw-bg-white tw-border tw-border-slate-200/80 hover:tw-border-slate-300 hover:tw-shadow-sm tw-transition-all tw-duration-200">
+              <div
+                class="tw-w-12 tw-h-12 tw-rounded-full tw-bg-slate-100 tw-flex tw-items-center tw-justify-center tw-text-lg tw-shrink-0">
+                <span>✉️</span>
+              </div>
+              <div class="tw-flex-1">
+                <h3 class="tw-text-sm tw-font-bold tw-text-slate-900 tw-m-0">Email Support</h3>
+                <a href="mailto:support@hosteldesk.com"
+                  class="tw-text-xs tw-text-slate-600 hover:tw-text-amber-600 tw-font-medium tw-mt-0.5 tw-inline-block">
+                  support@hosteldesk.com
+                </a>
+              </div>
+            </div>
+
+          </div>
+
+          <div
+            class="map-card tw-relative tw-overflow-hidden tw-flex tw-flex-col tw-items-center tw-justify-center tw-text-center tw-p-6 md:tw-p-8 tw-rounded-xl tw-bg-white tw-border tw-border-slate-200 tw-shadow-sm">
+
+            <div
+              class="tw-absolute tw-top-0 tw-inset-x-0 tw-h-1 tw-bg-gradient-to-r tw-from-amber-500 tw-via-amber-400 tw-to-slate-900">
+            </div>
+
+            <img src="image/loc.svg" class="map-pin-icon tw-w-16 tw-h-16 tw-mb-4 tw-filter tw-drop-shadow"
+              alt="Location Marker">
+            <h4 class="tw-text-base md:tw-text-lg tw-font-bold tw-text-slate-900 tw-mb-2">Your Location & Directions
+            </h4>
+
+            <div id="location-info" class="tw-text-xs md:tw-text-sm tw-text-slate-600 tw-mb-4 tw-max-w-sm">
+              <p id="location-text" class="tw-m-0">Detecting your location...</p>
+            </div>
+
+            <span
+              class="coordinates-badge tw-inline-flex tw-items-center tw-gap-1.5 tw-px-4 tw-py-1.5 tw-bg-sky-50 tw-text-sky-700 tw-border tw-border-sky-200 tw-text-xs tw-font-semibold tw-rounded-full tw-mb-4 tw-shadow-sm"
+              id="coordinates-badge" style="display: none;">
+              Latitude: <span id="latitude">-</span>, Longitude: <span id="longitude">-</span>
+            </span>
+
+            <button id="directions-btn"
+              class="tw-inline-flex tw-items-center tw-gap-2 tw-px-6 tw-py-2.5 tw-bg-amber-500 hover:tw-bg-amber-600 active:tw-scale-95 tw-text-slate-950 tw-font-bold tw-text-sm tw-rounded-xl tw-shadow-md hover:tw-shadow-amber-500/25 tw-transition-all tw-duration-150 tw-cursor-pointer"
+              style="display: none;" onclick="openDirections()">
+              🚗 Open Directions in Google Maps
+            </button>
+          </div>
+
+        </div>
+      </section>
+
+      <!--DIRECTIVE 3: v-format-date (Human-readable Date and Time) -->
+      <footer class="dashboard-footer"
+        style="margin-top: 36px; padding: 24px 0; border-top: 1px solid var(--border-color); color: var(--text-muted); font-size: 13px;">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;">
+          <div>
+            <span>© 2026 HostelDesk Portal • All Rights Reserved</span>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px;">
+            <span>📅 <strong>Date:</strong> <span style="color: var(--text-main); font-weight: 600;"
+                v-format-date:full="currentDate"></span></span>
+            <span>⏰ <strong>System Time:</strong> <span style="color: var(--text-main); font-weight: 600;"
+                v-format-date:time="lastSyncTime"></span></span>
+          </div>
+        </div>
+      </footer>
+
+    </main>
+  </div>
+
+  <script>
+    // DIRECTIVE 1: v-uppercase-click (Vue 2) - Transforms text to uppercase on click
+    Vue.directive('uppercase-click', {
+      inserted(el) {
+        el.style.cursor = 'pointer';
+        el.style.transition = 'all 0.2s ease';
+        const originalText = el.textContent.trim();
+        let isUpper = false;
+
+        el.title = 'Click to toggle UPPERCASE / Original text';
+        el.addEventListener('click', () => {
+          isUpper = !isUpper;
+          el.textContent = isUpper ? originalText.toUpperCase() : originalText;
+        });
+      }
+    });
+
+    // DIRECTIVE 2: v-dynamic-list (Vue 2) - handles dynamic list rendering of complaints into <tbody>
+    function renderDynamicList(el, binding) {
+      const items = binding.value || [];
+      el.innerHTML = '';
+
+      if (items.length === 0) {
+        el.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-muted); padding: 16px;">No complaints submitted yet.</td></tr>`;
+        return;
+      }
+
+      items.forEach(c => {
+        const tr = document.createElement('tr');
+        tr.setAttribute('data-id', c.id);
+        tr.setAttribute('data-status', c.status);
+
+        let badgeClass = 'badge-pending';
+        if (c.status === 'In Progress') badgeClass = 'badge-progress';
+        if (c.status === 'Resolved') badgeClass = 'badge-completed';
+
+        const displayCategory = c.category ? (c.category.charAt(0).toUpperCase() + c.category.slice(1)) : 'General';
+        const actionHtml = c.status === 'Pending'
+          ? `<button class="btn btn-sm" style="background-color: #ef4444; color: white;" onclick="window.deleteComplaintHandler(${c.id})">Cancel</button>`
+          : `<span style="font-size:12px; color:var(--text-muted);">None</span>`;
+
+        tr.innerHTML = `
+          <td>${c.id}</td>
+          <td>${displayCategory}</td>
+          <td>${c.room}</td>
+          <td><span class="badge ${badgeClass}">${c.status}</span></td>
+          <td>${actionHtml}</td>
+        `;
+
+        el.appendChild(tr);
+      });
+
+      // Invoke the standalone Drag and Drop module
+      if (typeof setupDraggableRows === 'function') {
+        setupDraggableRows();
+      }
+    }
+
+    Vue.directive('dynamic-list', {
+      inserted: renderDynamicList,
+      componentUpdated: renderDynamicList
+    });
+
+    // DIRECTIVE 3: v-format-date (Vue 2) - Formats date timestamps into human-readable strings
+    function formatDateTime(el, binding) {
+      if (!binding.value) return;
+      const date = new Date(binding.value);
+      if (isNaN(date.getTime())) {
+        el.textContent = 'Invalid Date';
+        return;
+      }
+
+      if (binding.arg === 'time') {
+        el.textContent = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      } else if (binding.arg === 'full') {
+        el.textContent = new Intl.DateTimeFormat('en-US', {
+          weekday: 'long',
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric'
+        }).format(date);
+      } else {
+        el.textContent = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      }
+    }
+
+    Vue.directive('format-date', {
+      inserted: formatDateTime,
+      componentUpdated: formatDateTime
+    });
+
+    // Vue 2 Instance
+    const app = new Vue({
+      el: '#app',
+      data: {
+        studentRoll: localStorage.getItem('studentRoll') || '21BCE104',
+        complaints: [],
+        currentDate: new Date(),
+        lastSyncTime: new Date(),
+        form: {
+          category: 'plumbing',
+          room: '',
+          description: ''
+        }
+      },
+      computed: {
+
+        studentComplaints() {
+          return this.complaints.filter(c =>
+            c.studentRoll && c.studentRoll.toString().toUpperCase() === this.studentRoll.toUpperCase()
+          );
+        },
+
+        pendingCount() {
+          return this.studentComplaints.filter(c => c.status === 'Pending').length;
+        },
+        progressCount() {
+          return this.studentComplaints.filter(c => c.status === 'In Progress').length;
+        },
+        completedCount() {
+          return this.studentComplaints.filter(c => c.status === 'Resolved').length;
+        }
+      },
+      methods: {
+        async loadComplaints() {
+          try {
+            const response = await fetch('/api/complaints');
+            this.complaints = await response.json();
+            this.lastSyncTime = new Date();
+          } catch (error) {
+            console.error('Error loading complaints data:', error);
+          }
+        },
+        async submitComplaint() {
+          try {
+            const response = await fetch('/api/complaints', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                category: this.form.category,
+                room: this.form.room.trim(),
+                description: this.form.description.trim(),
+                studentRoll: this.studentRoll
+              })
+            });
+
+            if (response.ok) {
+              alert('Complaint submitted successfully!');
+              this.form = {
+                category: 'plumbing',
+                room: '',
+                description: ''
+              };
+              await this.loadComplaints();
+            } else {
+              alert('Failed to submit complaint.');
+            }
+          } catch (error) {
+            console.error('Error submitting complaint:', error);
+            alert('Error submitting complaint.');
+          }
+        },
+        async deleteComplaint(id) {
+          if (!confirm('Are you sure you want to cancel this complaint?')) return;
+          try {
+            const response = await fetch(`/api/complaints/${id}`, {
+              method: 'DELETE'
+            });
+
+            if (response.ok) {
+              alert('Complaint canceled successfully.');
+              await this.loadComplaints();
+            } else {
+              alert('Failed to cancel complaint.');
+            }
+          } catch (error) {
+            console.error('Error canceling complaint:', error);
+          }
+        }
+      },
+      mounted() {
+        this.loadComplaints();
+        initDragAndDrop(this.deleteComplaint);
+        initGeolocation();
+        window.deleteComplaintHandler = this.deleteComplaint;
+      }
+    });
+
+    // Standalone HTML5 Drag and Drop API Module
+    function setupDraggableRows() {
+      const pendingRows = document.querySelectorAll('tbody tr[data-status="Pending"]');
+      pendingRows.forEach(tr => {
+        const complaintId = tr.getAttribute('data-id');
+        tr.setAttribute('draggable', 'true');
+        tr.classList.add('draggable-row');
+
+        tr.ondragstart = (e) => {
+          e.dataTransfer.setData('text/plain', complaintId);
+          tr.classList.add('dragging');
+        };
+
+        tr.ondragend = () => {
+          tr.classList.remove('dragging');
+        };
+      });
+    }
+
+    function initDragAndDrop(deleteCallback) {
+      const dropzone = document.getElementById('delete-dropzone');
+      if (!dropzone) return;
+
+      dropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropzone.classList.add('dragover');
+      });
+
+      dropzone.addEventListener('dragleave', () => {
+        dropzone.classList.remove('dragover');
+      });
+
+      dropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('dragover');
+
+        const complaintId = e.dataTransfer.getData('text/plain');
+        if (complaintId) {
+          deleteCallback(parseInt(complaintId, 10));
+        }
+      });
+    }
+
+    // Preserved HTML5 Geolocation API & Google Maps Directions
+    let userLatitude = null;
+    let userLongitude = null;
+
+    function openDirections() {
+      if (userLatitude !== null && userLongitude !== null) {
+        const destLat = 23.037876;
+        const destLon = 72.538755;
+        const url = `https://www.google.com/maps/dir/?api=1&origin=${userLatitude},${userLongitude}&destination=${destLat},${destLon}`;
+        window.open(url, '_blank');
+      } else {
+        alert("Current location is not detected yet.");
+      }
+    }
+
+    function initGeolocation() {
+      const locationText = document.getElementById("location-text");
+      const coordsBadge = document.getElementById("coordinates-badge");
+      const latSpan = document.getElementById("latitude");
+      const lonSpan = document.getElementById("longitude");
+      const directionsBtn = document.getElementById("directions-btn");
+
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(showPosition, showError);
+      } else {
+        showError({ code: 0, message: "Geolocation is not supported by this browser." });
+      }
+
+      async function showPosition(position) {
+        userLatitude = position.coords.latitude;
+        userLongitude = position.coords.longitude;
+
+        if (latSpan) latSpan.textContent = userLatitude.toFixed(6);
+        if (lonSpan) lonSpan.textContent = userLongitude.toFixed(6);
+
+        if (locationText) {
+          locationText.innerHTML = `<strong>Location successfully detected!</strong><br><span style="font-size: 12px; color: var(--text-muted); display: inline-block; margin-top: 4px;">Fetching current address...</span>`;
+        }
+        if (coordsBadge) coordsBadge.style.display = "inline-block";
+        if (directionsBtn) directionsBtn.style.display = "inline-block";
+
+        try {
+          const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${userLatitude}&lon=${userLongitude}`);
+          if (response.ok) {
+            const data = await response.json();
+            const address = data.display_name || "Address details not available";
+            if (locationText) {
+              locationText.innerHTML = `<strong>Current Address:</strong><br><span style="display: inline-block; margin-top: 8px; line-height: 1.5; color: var(--text-main); font-weight: 500;">${address}</span>`;
+            }
+          }
+        } catch (error) {
+          console.error("Error with reverse geocoding:", error);
+        }
+      }
+
+      function showError(error) {
+        let errorMessage;
+        switch (error.code) {
+          case error.PERMISSION_DENIED:
+            errorMessage = "User denied the request for Geolocation.";
+            break;
+          case error.POSITION_UNAVAILABLE:
+            errorMessage = "Location information is unavailable.";
+            break;
+          case error.TIMEOUT:
+            errorMessage = "The request to get user location timed out.";
+            break;
+          case error.UNKNOWN_ERROR:
+          default:
+            errorMessage = error.message || "An unknown error occurred.";
+            break;
+        }
+
+        if (locationText) {
+          locationText.innerHTML = `<strong style="color: #ef4444;">Error:</strong> ${errorMessage}`;
+        }
+        if (coordsBadge) coordsBadge.style.display = "none";
+        if (directionsBtn) directionsBtn.style.display = "none";
+      }
+    }
+  </script>
+
+</body>
+
+</html>

@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hostel Complaint Portal - Login</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --primary-color: #1E293B;
+      --accent-color: #F59E0B;
+      --accent-hover: #D97706;
+    }
+    
+    .bg-theme-primary {
+      background-color: var(--primary-color) !important;
+    }
+    
+    .btn-accent {
+      background-color: var(--accent-color);
+      color: #0F172A;
+      border: none;
+      font-weight: 600;
+      transition: background-color 0.2s ease-in-out;
+    }
+    
+    .btn-accent:hover {
+      background-color: var(--accent-hover);
+      color: #0F172A;
+    }
+
+    .form-control:focus, .form-select:focus {
+      border-color: var(--accent-color);
+      box-shadow: 0 0 0 0.25rem rgba(245, 158, 11, 0.25);
+    }
+
+    .form-floating > .form-control {
+      padding-top: 1.85rem !important;
+      padding-bottom: 0.625rem !important;
+    }
+    
+    .form-floating > label {
+      padding-top: 1.15rem !important;
+    }
+
+    .form-floating > .form-control:focus ~ label,
+    .form-floating > .form-control:not(:placeholder-shown) ~ label,
+    .form-floating > .form-select ~ label {
+      transform: scale(0.85) translateY(-0.95rem) translateX(0.15rem) !important;
+      opacity: 0.85;
+    }
+
+    @media (min-width: 992px) {
+      .responsive-banner {
+        min-height: 100vh !important;
+        height: auto !important;
+      }
+    }
+    @media (max-width: 991.98px) {
+      .responsive-banner {
+        height: 240px !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-light">
+
+  <div class="container-fluid p-0 min-vh-100">
+    <div class="row g-0 w-100 min-vh-100">
+      
+      <div class="col-12 col-lg-6 position-relative bg-theme-primary overflow-hidden responsive-banner">
+        <img src="image/login.png" alt="Login Banner" class="position-absolute top-50 start-50 translate-middle w-100 h-100 object-fit-cover">
+      </div>
+
+      <div class="col-12 col-lg-6 d-flex align-items-center justify-content-center bg-light p-4 p-md-5">
+        <div class="card p-4 p-md-5 shadow border-0 w-100" style="max-width: 480px;">
+          
+          <div id="loginAlert" class="alert alert-success d-none mb-4" role="alert"></div>
+
+          <div id="loginFormContainer">
+            <div class="text-center mb-4">
+              <h1 class="h2 fw-bold text-dark mb-1">Hostel Portal</h1>
+              <p class="text-muted">Login to submit and track complaints</p>
+            </div>
+
+            <form id="loginForm">
+              <div class="form-floating mb-3">
+                <input type="text" class="form-control" id="username" placeholder="e.g. 21BCE104" required>
+                <label for="username">
+                  <i class="bi bi-person-fill me-2"></i>Username / Roll No
+                </label>
+              </div>
+
+              <div class="form-floating mb-2">
+                <input type="password" class="form-control" id="password" placeholder="••••••••" required>
+                <label for="password">
+                  <i class="bi bi-lock-fill me-2"></i>Password
+                </label>
+              </div>
+
+              <div class="d-flex justify-content-end mb-3">
+                <a href="#" id="toggleToForgot" class="small text-secondary text-decoration-none">
+                  <i class="bi bi-question-circle me-1"></i>Forgot password?
+                </a>
+              </div>
+
+              <div class="mb-4">
+                <label for="role" class="form-label small fw-bold text-muted">Login As</label>
+                <select id="role" class="form-select form-select-lg">
+                  <option value="student">Student</option>
+                  <option value="worker">Maintenance Worker</option>
+                  <option value="admin">Hostel Warden / Admin</option>
+                </select>
+              </div>
+
+              <button type="submit" class="btn btn-accent btn-lg w-100 py-3 shadow-sm">
+                Sign In to Dashboard
+              </button>
+            </form>
+
+            <p class="text-center mt-4 mb-0 small text-muted">
+              Don't have an account? 
+              <a href="#" id="toggleToRegister" class="text-warning fw-semibold text-decoration-none">Register here</a>
+            </p>
+          </div>
+
+          <div id="registerFormContainer" class="d-none">
+            <div class="text-center mb-4">
+              <h1 class="h2 fw-bold text-dark mb-1">Create Account</h1>
+              <p class="text-muted">Register to submit and track complaints</p>
+            </div>
+
+            <form id="registerForm">
+              <div class="form-floating mb-3">
+                <input type="text" class="form-control" id="regName" placeholder="John Doe" required>
+                <label for="regName">
+                  <i class="bi bi-person-badge-fill me-2"></i>Full Name
+                </label>
+              </div>
+
+              <div class="form-floating mb-3">
+                <input type="text" class="form-control" id="regUsername" placeholder="e.g. 21BCE104" required>
+                <label for="regUsername">
+                  <i class="bi bi-person-fill me-2"></i>Username / Roll No
+                </label>
+              </div>
+
+              <div class="form-floating mb-3">
+                <input type="email" class="form-control" id="regEmail" placeholder="name@example.com" required>
+                <label for="regEmail">
+                  <i class="bi bi-envelope-fill me-2"></i>Email Address
+                </label>
+              </div>
+
+              <div class="form-floating mb-3">
+                <input type="password" class="form-control" id="regPassword" placeholder="Password" required>
+                <label for="regPassword">
+                  <i class="bi bi-lock-fill me-2"></i>Password
+                </label>
+              </div>
+
+              <div class="form-floating mb-3">
+                <input type="password" class="form-control" id="regConfirmPassword" placeholder="Confirm Password" required>
+                <label for="regConfirmPassword">
+                  <i class="bi bi-shield-lock-fill me-2"></i>Confirm Password
+                </label>
+              </div>
+
+              <div class="mb-4">
+                <label for="regRole" class="form-label small fw-bold text-muted">Register As</label>
+                <select id="regRole" class="form-select form-select-lg">
+                  <option value="student" selected>Student</option>
+                  <option value="worker">Maintenance Worker</option>
+                  <option value="admin">Hostel Warden / Admin</option>
+                </select>
+              </div>
+
+              <button type="submit" class="btn btn-accent btn-lg w-100 py-3 shadow-sm">
+                Create Account
+              </button>
+            </form>
+
+            <p class="text-center mt-4 mb-0 small text-muted">
+              Already have an account? 
+              <a href="#" id="toggleToLogin" class="text-warning fw-semibold text-decoration-none">Login here</a>
+            </p>
+          </div>
+
+          <!-- Forgot Password Container -->
+          <div id="forgotFormContainer" class="d-none">
+            <div class="text-center mb-4">
+              <h1 class="h2 fw-bold text-dark mb-1">Reset Password</h1>
+              <p class="text-muted">Verify your username & email to set a new password</p>
+            </div>
+
+            <!-- Step 1: Verification Form -->
+            <form id="verifyIdentityForm">
+              <div class="form-floating mb-3">
+                <input type="text" class="form-control" id="forgotUsername" placeholder="e.g. 21BCE104" required>
+                <label for="forgotUsername">
+                  <i class="bi bi-person-fill me-2"></i>Username / Roll No
+                </label>
+              </div>
+
+              <div class="form-floating mb-3">
+                <input type="email" class="form-control" id="forgotEmail" placeholder="name@example.com" required>
+                <label for="forgotEmail">
+                  <i class="bi bi-envelope-fill me-2"></i>Registered Email Address
+                </label>
+              </div>
+
+              <button type="submit" id="verifyBtn" class="btn btn-accent btn-lg w-100 py-3 shadow-sm mb-3">
+                <i class="bi bi-patch-check me-2"></i>Verify Details
+              </button>
+            </form>
+
+            <!-- Step 2: New Password Form (initially hidden) -->
+            <form id="resetPasswordForm" class="d-none">
+              <div class="alert alert-info py-2 px-3 mb-3 small d-flex align-items-center">
+                <i class="bi bi-check-circle-fill text-success fs-5 me-2"></i>
+                <div>Account verified for: <strong id="verifiedUserLabel"></strong></div>
+              </div>
+
+              <div class="form-floating mb-3">
+                <input type="password" class="form-control" id="newPassword" placeholder="New Password" required minlength="4">
+                <label for="newPassword">
+                  <i class="bi bi-lock-fill me-2"></i>New Password
+                </label>
+              </div>
+
+              <div class="form-floating mb-3">
+                <input type="password" class="form-control" id="confirmNewPassword" placeholder="Confirm Password" required minlength="4">
+                <label for="confirmNewPassword">
+                  <i class="bi bi-shield-lock-fill me-2"></i>Confirm New Password
+                </label>
+              </div>
+
+              <button type="submit" id="resetBtn" class="btn btn-success btn-lg w-100 py-3 shadow-sm mb-3">
+                <i class="bi bi-arrow-repeat me-2"></i>Update Password
+              </button>
+            </form>
+
+            <p class="text-center mt-3 mb-0 small text-muted">
+              Remember your password? 
+              <a href="#" id="toggleForgotToLogin" class="text-warning fw-semibold text-decoration-none">Back to Login</a>
+            </p>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    const workerMap = {
+      'W01': 'Ramesh Kumar',
+      'W02': 'Suresh Verma',
+      'W03': 'Mahesh Singh'
+    };
+
+    const toggleToRegister = document.getElementById('toggleToRegister');
+    const toggleToLogin = document.getElementById('toggleToLogin');
+    const toggleToForgot = document.getElementById('toggleToForgot');
+    const toggleForgotToLogin = document.getElementById('toggleForgotToLogin');
+
+    const loginFormContainer = document.getElementById('loginFormContainer');
+    const registerFormContainer = document.getElementById('registerFormContainer');
+    const forgotFormContainer = document.getElementById('forgotFormContainer');
+    const alertBox = document.getElementById('loginAlert');
+
+    const verifyIdentityForm = document.getElementById('verifyIdentityForm');
+    const resetPasswordForm = document.getElementById('resetPasswordForm');
+    const verifiedUserLabel = document.getElementById('verifiedUserLabel');
+
+    let verifiedUsername = '';
+    let verifiedEmail = '';
+
+    toggleToRegister.addEventListener('click', function(e) {
+      e.preventDefault();
+      loginFormContainer.classList.add('d-none');
+      forgotFormContainer.classList.add('d-none');
+      registerFormContainer.classList.remove('d-none');
+      alertBox.classList.add('d-none');
+    });
+
+    toggleToLogin.addEventListener('click', function(e) {
+      e.preventDefault();
+      registerFormContainer.classList.add('d-none');
+      forgotFormContainer.classList.add('d-none');
+      loginFormContainer.classList.remove('d-none');
+      alertBox.classList.add('d-none');
+    });
+
+    toggleToForgot.addEventListener('click', function(e) {
+      e.preventDefault();
+      loginFormContainer.classList.add('d-none');
+      registerFormContainer.classList.add('d-none');
+      forgotFormContainer.classList.remove('d-none');
+      alertBox.classList.add('d-none');
+      // Reset forms
+      verifyIdentityForm.classList.remove('d-none');
+      verifyIdentityForm.reset();
+      resetPasswordForm.classList.add('d-none');
+      resetPasswordForm.reset();
+    });
+
+    toggleForgotToLogin.addEventListener('click', function(e) {
+      e.preventDefault();
+      forgotFormContainer.classList.add('d-none');
+      registerFormContainer.classList.add('d-none');
+      loginFormContainer.classList.remove('d-none');
+      alertBox.classList.add('d-none');
+    });
+
+    // Helper function to display alerts
+    function showAlert(message, type = 'success') {
+      alertBox.classList.remove('d-none');
+      alertBox.className = `alert alert-${type} mb-4`;
+      const icon = type === 'success' ? 'bi-check-circle-fill' : 'bi-exclamation-triangle-fill';
+      alertBox.innerHTML = `<i class="bi ${icon} me-2"></i>${message}`;
+    }
+
+    // Login Form Submit (Connects to /api/login backed by MySQL)
+    document.getElementById('loginForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+      const role = document.getElementById('role').value;
+      const submitBtn = this.querySelector('button[type="submit"]');
+      
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Signing in...';
+
+      try {
+        const response = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password, role })
+        });
+        const data = await response.json();
+
+        if (response.ok) {
+          showAlert('Login successful! Redirecting...', 'success');
+          
+          // Store active session variables in localStorage for dashboard headers
+          if (role === 'student') {
+            localStorage.setItem('studentRoll', data.user.username);
+            window.location.href = 'student-dashboard.html';
+          } else if (role === 'worker') {
+            localStorage.setItem('workerId', data.user.username);
+            localStorage.setItem('workerName', data.user.name);
+            window.location.href = 'worker-dashboard.html';
+          } else if (role === 'admin') {
+            localStorage.setItem('adminName', data.user.name);
+            window.location.href = 'admin-dashboard.html';
+          }
+        } else {
+          showAlert(data.error || 'Login failed. Please check your credentials.', 'danger');
+        }
+      } catch (err) {
+        console.error('Login error:', err);
+        showAlert('Network error or server is down. Make sure server.js and XAMPP MySQL are running.', 'danger');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Sign In to Dashboard';
+      }
+    });
+
+    // Registration Form Submit (Connects to /api/register backed by MySQL)
+    document.getElementById('registerForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      
+      const name = document.getElementById('regName').value.trim();
+      const username = document.getElementById('regUsername').value.trim();
+      const email = document.getElementById('regEmail').value.trim();
+      const role = document.getElementById('regRole').value;
+      const password = document.getElementById('regPassword').value;
+      const confirmPassword = document.getElementById('regConfirmPassword').value;
+      const submitBtn = this.querySelector('button[type="submit"]');
+
+      if (password !== confirmPassword) {
+        showAlert('Passwords do not match! Please check again.', 'danger');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Creating Account...';
+
+      try {
+        const response = await fetch('/api/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, username, email, password, role })
+        });
+        const data = await response.json();
+
+        if (response.ok) {
+          showAlert(`Account created successfully as <strong>${role}</strong> for <strong>${name}</strong>! You can now log in.`, 'success');
+          registerFormContainer.classList.add('d-none');
+          loginFormContainer.classList.remove('d-none');
+          document.getElementById('username').value = username;
+          document.getElementById('role').value = role;
+          document.getElementById('registerForm').reset();
+        } else {
+          showAlert(data.error || 'Registration failed.', 'danger');
+        }
+      } catch (err) {
+        console.error('Registration error:', err);
+        showAlert('Network error or server is down. Make sure server.js and XAMPP MySQL are running.', 'danger');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Create Account';
+      }
+    });
+
+    // Step 1: Verify Identity (Username + Email)
+    verifyIdentityForm.addEventListener('submit', async function(e) {
+      e.preventDefault();
+
+      const username = document.getElementById('forgotUsername').value.trim();
+      const email = document.getElementById('forgotEmail').value.trim();
+      const verifyBtn = document.getElementById('verifyBtn');
+
+      verifyBtn.disabled = true;
+      verifyBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Verifying...';
+
+      try {
+        const response = await fetch('/api/forgot-password/verify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, email })
+        });
+        const data = await response.json();
+
+        if (response.ok) {
+          verifiedUsername = username;
+          verifiedEmail = email;
+          verifiedUserLabel.textContent = `${data.name} (${username})`;
+
+          showAlert(`Account verified! You can now set a new password below.`, 'success');
+          verifyIdentityForm.classList.add('d-none');
+          resetPasswordForm.classList.remove('d-none');
+        } else {
+          showAlert(data.error || 'Verification failed. No matching account.', 'danger');
+        }
+      } catch (err) {
+        console.error('Verification error:', err);
+        showAlert('Network error. Make sure server is running.', 'danger');
+      } finally {
+        verifyBtn.disabled = false;
+        verifyBtn.innerHTML = '<i class="bi bi-patch-check me-2"></i>Verify Details';
+      }
+    });
+
+    // Step 2: Set New Password
+    resetPasswordForm.addEventListener('submit', async function(e) {
+      e.preventDefault();
+
+      const newPassword = document.getElementById('newPassword').value;
+      const confirmNewPassword = document.getElementById('confirmNewPassword').value;
+      const resetBtn = document.getElementById('resetBtn');
+
+      if (newPassword !== confirmNewPassword) {
+        showAlert('New passwords do not match! Please check again.', 'danger');
+        return;
+      }
+
+      resetBtn.disabled = true;
+      resetBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Updating...';
+
+      try {
+        const response = await fetch('/api/forgot-password/reset', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            username: verifiedUsername,
+            email: verifiedEmail,
+            newPassword: newPassword
+          })
+        });
+        const data = await response.json();
+
+        if (response.ok) {
+          showAlert(`Password updated successfully! Please login with your new password.`, 'success');
+          // Reset forms and return to login
+          resetPasswordForm.reset();
+          verifyIdentityForm.reset();
+          forgotFormContainer.classList.add('d-none');
+          loginFormContainer.classList.remove('d-none');
+        } else {
+          showAlert(data.error || 'Failed to update password.', 'danger');
+        }
+      } catch (err) {
+        console.error('Password reset error:', err);
+        showAlert('Network error. Make sure server is running.', 'danger');
+      } finally {
+        resetBtn.disabled = false;
+        resetBtn.innerHTML = '<i class="bi bi-arrow-repeat me-2"></i>Update Password';
+      }
+    });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hostel Portal - Worker Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <nav class="navbar">
+    <div class="brand">
+      <span class="brand-logo">🛠️ Maintenance Desk</span>
+      <span class="user-badge" id="workerBadge" style="background:#0284C7; color:#fff;">Staff Portal</span>
+    </div>
+    <div class="nav-links">
+      <a href="worker-dashboard.html" class="active">Task Queue</a>
+      <a href="login.html">Logout</a>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <h1 class="vw-title">Assigned Tasks Queue</h1>
+    <p class="vw-subtitle">View and update active maintenance requests assigned to you.</p>
+
+    <div class="grid-3" style="margin-top: 24px;">
+      <div class="stat-card pending">
+        <h3 id="newTasksCount">0</h3>
+        <p>New Tasks</p>
+      </div>
+      <div class="stat-card progress">
+        <h3 id="repairingCount">0</h3>
+        <p>Currently Repairing</p>
+      </div>
+      <div class="stat-card completed">
+        <h3 id="completedCount">0</h3>
+        <p>Completed Tasks</p>
+      </div>
+    </div>
+
+    <section class="card">
+      <h2>Active Maintenance Work</h2>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Task ID</th>
+              <th>Category</th>
+              <th>Location</th>
+              <th>Description</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const workerName = localStorage.getItem('workerName') || 'Ramesh Kumar';
+    document.getElementById('workerBadge').textContent = `Worker: ${workerName}`;
+
+    async function loadTasks() {
+      try {
+        const response = await fetch('/api/complaints');
+        const complaints = await response.json();
+
+        const workerTasks = complaints.filter(c => c.worker && c.worker.toLowerCase() === workerName.toLowerCase());
+
+        let newTasks = 0;
+        let repairing = 0;
+        let completed = 0;
+
+        workerTasks.forEach(t => {
+          if (t.status === 'Pending') newTasks++;
+          else if (t.status === 'In Progress') repairing++;
+          else if (t.status === 'Resolved') completed++;
+        });
+
+        document.getElementById('newTasksCount').textContent = newTasks;
+        document.getElementById('repairingCount').textContent = repairing;
+        document.getElementById('completedCount').textContent = completed;
+
+        const tbody = document.querySelector('table tbody');
+        tbody.innerHTML = '';
+
+        if (workerTasks.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-muted);">No tasks assigned to you yet.</td></tr>`;
+          return;
+        }
+
+        workerTasks.forEach(t => {
+          const tr = document.createElement('tr');
+
+          let badgeClass = 'badge-pending';
+          if (t.status === 'In Progress') badgeClass = 'badge-progress';
+          if (t.status === 'Resolved') badgeClass = 'badge-completed';
+
+          const displayCategory = t.category.charAt(0).toUpperCase() + t.category.slice(1);
+
+          let actionHtml = '';
+          if (t.status === 'Pending') {
+            actionHtml = `<button class="btn btn-sm btn-accent" onclick="updateTaskStatus(${t.id}, 'In Progress')">Start Repair</button>`;
+          } else if (t.status === 'In Progress') {
+            actionHtml = `<button class="btn btn-sm btn-success" onclick="updateTaskStatus(${t.id}, 'Resolved')">Mark Done</button>`;
+          } else {
+            actionHtml = `<span style="font-size:12px; color:var(--text-muted);">Closed</span>`;
+          }
+
+          tr.innerHTML = `
+            <td>${t.id}</td>
+            <td>${displayCategory}</td>
+            <td>Room ${t.room}</td>
+            <td>${t.description}</td>
+            <td><span class="badge ${badgeClass}">${t.status === 'Pending' ? 'Assigned' : t.status}</span></td>
+            <td>${actionHtml}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      } catch (error) {
+        console.error('Error loading worker tasks:', error);
+      }
+    }
+
+    async function updateTaskStatus(id, newStatus) {
+      try {
+        const response = await fetch(`/api/complaints/${id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: newStatus })
+        });
+
+        if (response.ok) {
+          alert(newStatus === 'In Progress' ? 'Started Repair!' : 'Marked Task as Completed!');
+          loadTasks();
+        } else {
+          alert('Failed to update task status.');
+        }
+      } catch (error) {
+        console.error('Error updating task status:', error);
+      }
+    }
+
+    loadTasks();
+  </script>
+
+</body>
+
+</html>
